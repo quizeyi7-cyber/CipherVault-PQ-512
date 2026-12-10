@@ -162,14 +162,14 @@ The Base64URL body after the `CV2.` prefix has the following exact layout:
 ## ⚡ Quick Start
 
 ### Option 1 — Run Locally (No Install Required)
-1. Download `vault-encrypt.html` (or rename it to `index.html`).
-2. Double-click to open in any browser (Chrome, Safari, Firefox, Edge, iOS Safari, Android Chrome).
+1. Download `index.html` from this repository.
+2. Double-click `index.html` to open in any browser (Chrome, Safari, Firefox, Edge, iOS Safari, Android Chrome).
 3. Works **100% offline**—disconnect Wi-Fi and encrypt freely.
 
-### Option 2 — Local Preview Server
+### Option 2 — Clone & Run Local Server
 ```bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/quizeyi7-cyber/CipherVault-PQ-512.git
+cd CipherVault-PQ-512
 python3 -m http.server 8080
 # Open http://localhost:8080
 ```
@@ -180,21 +180,19 @@ python3 -m http.server 8080
 
 Deploy **CipherVault** live for free in under 60 seconds:
 
-1. Create a new GitHub repository (e.g., `ciphervault`).
-2. Rename `vault-encrypt.html` to **`index.html`** and push both `index.html` and `README.md`:
+1. Push `index.html` and `README.md` to your repository:
    ```bash
    git init
-   mv vault-encrypt.html index.html
    git add index.html README.md
    git commit -m "Initial release: CipherVault PQ-512"
    git branch -M main
-   git remote add origin https://github.com/<your-username>/ciphervault.git
+   git remote add origin https://github.com/quizeyi7-cyber/CipherVault-PQ-512.git
    git push -u origin main
    ```
-3. Go to your repository **Settings → Pages**.
-4. Under **Build and deployment**, select **Deploy from a branch**, choose `main` and `/ (root)`, then click **Save**.
-5. Your live HTTPS site will be available at:
-   `https://<your-username>.github.io/ciphervault/`
+2. Open your repository **Settings → Pages**.
+3. Under **Build and deployment**, select **Deploy from a branch**, choose `main` and `/ (root)`, then click **Save**.
+4. Your live HTTPS site will be available at:
+   **[https://quizeyi7-cyber.github.io/CipherVault-PQ-512/](https://quizeyi7-cyber.github.io/CipherVault-PQ-512/)**
 
 ---
 
