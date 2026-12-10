@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CipherVault — Quantum-Resistant Text Encryption</title>
+  <meta name="description" content="Post-quantum 512-bit dual-layer encrypted text vault (XChaCha20-Poly1305 + AES-256-GCM). Lossless support for Hindi, English, Hinglish, and every Unicode language." />
+  <meta name="theme-color" content="#F2F2F7" id="metaThemeColor" />
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --mesh-1: rgba(0, 122, 255, 0.12);
+      --mesh-2: rgba(52, 199, 89, 0.08);
+      --mesh-3: rgba(48, 176, 199, 0.10);
+
+      --glass: rgba(255, 255, 255, 0.78);
+      --glass-strong: rgba(255, 255, 255, 0.94);
+      --glass-hover: #FFFFFF;
+      --inset: rgba(118, 118, 128, 0.085);
+      --inset-focus: rgba(255, 255, 255, 0.98);
+      --segment-bg: rgba(118, 118, 128, 0.13);
+      --segment-thumb: #FFFFFF;
+
+      --border: rgba(60, 60, 67, 0.09);
+      --border-strong: rgba(60, 60, 67, 0.16);
+      --specular: rgba(255, 255, 255, 0.90);
+
+      --text: #1C1C1E;
+      --text-secondary: #636366;
+      --text-tertiary: #8E8E93;
+
+      --blue: #007AFF;
+      --blue-soft: rgba(0, 122, 255, 0.11);
+      --blue-ring: rgba(0, 122, 255, 0.25);
+
+      --green: #1F9D42;
+      --green-bright: #34C759;
+      --green-soft: rgba(52, 199, 89, 0.13);
+
+      --teal: #0A8AA3;
+      --teal-soft: rgba(48, 176, 199, 0.13);
+
+      --red: #E5352C;
+      --red-soft: rgba(255, 59, 48, 0.11);
+
+      --toast-bg: rgba(28, 28, 30, 0.93);
+      --toast-text: #FFFFFF;
+
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 16px 38px -12px rgba(0, 0, 0, 0.08), inset 0 1px 0 var(--specular);
+      --shadow-thumb: 0 2px 8px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.06);
+      --shadow-cta: 0 10px 26px -8px rgba(0, 122, 255, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Noto Sans Devanagari", "Noto Sans Arabic", "Noto Sans", system-ui, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #000000;
+      --mesh-1: rgba(10, 132, 255, 0.17);
+      --mesh-2: rgba(48, 209, 88, 0.09);
+      --mesh-3: rgba(64, 200, 224, 0.11);
+
+      --glass: rgba(28, 28, 30, 0.78);
+      --glass-strong: rgba(38, 38, 42, 0.92);
+      --glass-hover: rgba(50, 50, 55, 0.96);
+      --inset: rgba(118, 118, 128, 0.21);
+      --inset-focus: rgba(44, 44, 46, 0.98);
+      --segment-bg: rgba(118, 118, 128, 0.24);
+      --segment-thumb: #3A3A3C;
+
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --specular: rgba(255, 255, 255, 0.09);
+
+      --text: #F5F5F7;
+      --text-secondary: #AEAEB2;
+      --text-tertiary: #8E8E93;
+
+      --blue: #0A84FF;
+      --blue-soft: rgba(10, 132, 255, 0.18);
+      --blue-ring: rgba(10, 132, 255, 0.35);
+
+      --green: #30D158;
+      --green-bright: #30D158;
+      --green-soft: rgba(48, 209, 88, 0.16);
+
+      --teal: #40C8E0;
+      --teal-soft: rgba(64, 200, 224, 0.16);
+
+      --red: #FF453A;
+      --red-soft: rgba(255, 69, 58, 0.16);
+
+      --toast-bg: rgba(44, 44, 46, 0.96);
+      --toast-text: #F5F5F7;
+
+      --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.45), 0 22px 48px -14px rgba(0, 0, 0, 0.76), inset 0 1px 0 var(--specular);
+      --shadow-thumb: 0 3px 10px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --shadow-cta: 0 10px 28px -6px rgba(10, 132, 255, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      transition: background-color 0.38s var(--ease-spring), color 0.32s var(--ease-spring);
+    }
+
+    /* Soft Ambient iOS Glass Backdrop */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(84px);
+      will-change: transform;
+      transition: background 0.5s ease;
+    }
+
+    .orb-1 {
+      width: 500px;
+      height: 500px;
+      top: -170px;
+      left: -130px;
+      background: radial-gradient(circle, var(--mesh-1) 0%, transparent 70%);
+      animation: drift1 20s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 440px;
+      height: 440px;
+      top: -90px;
+      right: -130px;
+      background: radial-gradient(circle, var(--mesh-3) 0%, transparent 70%);
+      animation: drift2 24s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 520px;
+      height: 520px;
+      bottom: -230px;
+      left: 28%;
+      background: radial-gradient(circle, var(--mesh-2) 0%, transparent 70%);
+      animation: drift3 26s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift1 {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(42px, 34px) scale(1.07); }
+    }
+    @keyframes drift2 {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(-38px, 46px) scale(1.05); }
+    }
+    @keyframes drift3 {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(-28px, -36px) scale(1.08); }
+    }
+
+    /* Dynamic Island Floating Pill Toast */
+    .toast-wrap {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      pointer-events: none;
+      width: max-content;
+      max-width: calc(100vw - 28px);
+    }
+
+    .toast {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      font-size: 0.85rem;
+      font-weight: 550;
+      letter-spacing: -0.01em;
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+      opacity: 0;
+      transform: translateY(-16px) scale(0.86);
+      transition: transform 0.38s var(--ease-bounce), opacity 0.24s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast-dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: #fff;
+    }
+
+    .toast-dot.success { background: var(--green-bright); }
+    .toast-dot.info { background: var(--blue); }
+    .toast-dot.error { background: var(--red); }
+
+    /* App Container */
+    .shell {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: clamp(18px, 4vw, 34px) clamp(14px, 3.5vw, 22px) 40px;
+      animation: pageIn 0.55s var(--ease-spring) both;
+    }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Minimal Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .app-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(155deg, #2196FF 0%, #007AFF 52%, #005CE6 100%);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px -6px rgba(0, 122, 255, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.42);
+      transition: transform 0.32s var(--ease-bounce);
+    }
+
+    .app-icon:hover { transform: scale(1.06) rotate(-2deg); }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 3.5vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      line-height: 1.1;
+    }
+
+    .pq-chip {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    .theme-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05), inset 0 1px 0 var(--specular);
+      transition: transform 0.24s var(--ease-spring), background-color 0.2s ease;
+    }
+
+    .theme-btn:hover { background: var(--glass-hover); transform: scale(1.05); }
+    .theme-btn:active { transform: scale(0.92); }
+
+    /* iOS Segmented Control */
+    .segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      margin-bottom: 16px;
+      border-radius: 14px;
+      background: var(--segment-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 0.5px solid var(--border);
+    }
+
+    .segment-thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      height: calc(100% - 8px);
+      border-radius: 10px;
+      background: var(--segment-thumb);
+      box-shadow: var(--shadow-thumb);
+      transition: transform 0.38s var(--ease-spring);
+      pointer-events: none;
+    }
+
+    .segmented[data-active="decrypt"] .segment-thumb {
+      transform: translateX(100%);
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.014em;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: color 0.22s ease;
+    }
+
+    .seg-btn[aria-selected="true"] { color: var(--text); }
+    .seg-btn[aria-selected="true"] svg { color: var(--blue); transform: scale(1.08); }
+    .seg-btn svg { transition: transform 0.32s var(--ease-bounce), color 0.22s ease; }
+
+    /* Panels */
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel.active {
+      display: flex;
+      animation: panelIn 0.34s var(--ease-spring) both;
+    }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Glass Sheet Card */
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.28s ease, border-color 0.28s ease, opacity 0.28s ease;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .card-label {
+      font-size: 0.85rem;
+      font-weight: 650;
+      letter-spacing: -0.012em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .mini-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 0.7rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
+    }
+
+    .mini-tag.teal { background: var(--teal-soft); color: var(--teal); }
+    .mini-tag.green { background: var(--green-soft); color: var(--green); }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 32px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease-spring), background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .pill-btn:hover { background: var(--glass-hover); }
+    .pill-btn:active { transform: scale(0.93); }
+
+    .pill-btn.blue {
+      background: var(--blue-soft);
+      border-color: transparent;
+      color: var(--blue);
+    }
+    .pill-btn.blue:hover { background: var(--blue); color: #fff; }
+
+    .pill-btn.teal {
+      background: var(--teal-soft);
+      border-color: transparent;
+      color: var(--teal);
+    }
+    .pill-btn.teal:hover { background: var(--teal); color: #fff; }
+
+    .pill-btn.copied {
+      background: var(--green-soft) !important;
+      color: var(--green) !important;
+      border-color: transparent !important;
+      animation: popCheck 0.34s var(--ease-bounce);
+    }
+
+    @keyframes popCheck {
+      0% { transform: scale(0.92); }
+      55% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease-spring), color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .icon-btn:hover { color: var(--text); background: var(--glass-hover); }
+    .icon-btn:active { transform: scale(0.90); }
+
+    /* Inputs — 16px on mobile prevents iOS Safari auto-zoom */
+    .field {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      background: var(--inset);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.55;
+      padding: 13px 14px;
+      outline: none;
+      resize: none;
+      transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .field::placeholder { color: var(--text-tertiary); }
+
+    .field:focus {
+      background: var(--inset-focus);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3.5px var(--blue-ring);
+    }
+
+    .field-plain {
+      min-height: 124px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .field-mono {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      word-break: break-all;
+    }
+
+    .field-cipher {
+      min-height: 92px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .field-key {
+      min-height: 46px;
+      padding: 11px 42px 11px 14px;
+    }
+
+    .key-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-eye {
+      position: absolute;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border: 0;
+      background: transparent;
+      color: var(--text-tertiary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .input-eye:hover { color: var(--text); background: var(--inset); }
+
+    /* Compact Sample Row + Counter */
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .samples {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 1px 0;
+    }
+    .samples::-webkit-scrollbar { display: none; }
+
+    .sample-chip {
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 550;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.16s var(--ease-spring), color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .sample-chip:hover {
+      color: var(--blue);
+      background: var(--blue-soft);
+      border-color: transparent;
+    }
+    .sample-chip:active { transform: scale(0.94); }
+
+    .meta-count {
+      font-size: 0.74rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Primary iOS CTA */
+    .cta-btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      min-height: 50px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #1B8FFF 0%, var(--blue) 100%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      cursor: pointer;
+      box-shadow: var(--shadow-cta);
+      transition: transform 0.22s var(--ease-spring), filter 0.2s ease;
+    }
+
+    .cta-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .cta-btn:active { transform: scale(0.975); filter: brightness(0.96); }
+    .cta-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .cta-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+      transform: skewX(-22deg);
+      pointer-events: none;
+    }
+
+    .cta-btn.pulse::after { animation: sweep 0.65s ease-out; }
+    @keyframes sweep {
+      from { left: -80%; }
+      to { left: 130%; }
+    }
+
+    /* Result Sheet */
+    .result-sheet {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      transition: opacity 0.25s ease;
+    }
+
+    .result-sheet.visible {
+      display: flex;
+      animation: sheetIn 0.42s var(--ease-spring) both;
+    }
+
+    .result-sheet.stale {
+      opacity: 0.55;
+    }
+
+    @keyframes sheetIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .output-box {
+      border-radius: 13px;
+      background: var(--inset);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.54;
+      color: var(--text);
+      word-break: break-all;
+      max-height: 165px;
+      overflow-y: auto;
+      user-select: all;
+    }
+
+    .output-box.key-box {
+      background: var(--teal-soft);
+      border-color: rgba(48, 176, 199, 0.22);
+      font-weight: 600;
+      max-height: none;
+    }
+
+    .output-box.key-box.masked {
+      -webkit-text-security: disc;
+      letter-spacing: 0.1em;
+      user-select: none;
+    }
+
+    .output-box.decrypted-box {
+      font-family: var(--font-sans);
+      font-size: 1.02rem;
+      line-height: 1.6;
+      word-break: break-word;
+      white-space: pre-wrap;
+      max-height: 340px;
+      user-select: text;
+      background: var(--inset-focus);
+    }
+
+    /* Compact 3-button Action Row */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 0.85fr;
+      gap: 8px;
+    }
+
+    .sec-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 9px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.18s var(--ease-spring), background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .sec-btn:hover { background: var(--glass-hover); }
+    .sec-btn:active { transform: scale(0.95); }
+
+    .sec-btn.blue {
+      background: var(--blue-soft);
+      border-color: transparent;
+      color: var(--blue);
+    }
+    .sec-btn.blue:hover { background: var(--blue); color: #fff; }
+
+    /* Error Alert */
+    .error-banner {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--red-soft);
+      color: var(--red);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .error-banner.visible {
+      display: flex;
+      animation: shakeX 0.38s ease;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-6px); }
+      44% { transform: translateX(6px); }
+      66% { transform: translateX(-4px); }
+      88% { transform: translateX(4px); }
+    }
+
+    /* Ultra-Minimal Footer */
+    .mini-footer {
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.73rem;
+      font-weight: 500;
+      color: var(--text-tertiary);
+    }
+
+    .mini-footer span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-footer svg { color: var(--green); }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(142, 142, 147, 0.34); border-radius: 99px; }
+
+    @media (max-width: 520px) {
+      .card { padding: 14px; border-radius: 20px; }
+      .field, .field-mono { font-size: 16px; } /* Prevents iOS Safari zoom */
+      .action-row { grid-template-columns: 1fr 1fr; }
+      .action-row .sec-btn:first-child { grid-column: 1 / -1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="toast-wrap" role="status" aria-live="polite">
+    <div class="toast" id="toast">
+      <span class="toast-dot success" id="toastDot"></span>
+      <span id="toastMsg">Done</span>
+    </div>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="app-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="3" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div class="brand-title">
+          <h1>CipherVault</h1>
+          <span class="pq-chip" title="512-bit Post-Quantum Dual-Layer XChaCha20-Poly1305 + AES-256-GCM">PQ-512</span>
+        </div>
+      </div>
+
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Switch Theme" title="Theme">
+        <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg id="iconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Mode Switch -->
+    <nav class="segmented" id="modeSegmented" data-active="encrypt" role="tablist" aria-label="Mode">
+      <div class="segment-thumb" aria-hidden="true"></div>
+      <button class="seg-btn" id="tabEncrypt" type="button" role="tab" aria-selected="true" aria-controls="panelEncrypt">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2.5" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+        Encrypt
+      </button>
+      <button class="seg-btn" id="tabDecrypt" type="button" role="tab" aria-selected="false" aria-controls="panelDecrypt">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2.5" />
+          <path d="M8 11V7a4 4 0 0 1 7.4-2" />
+        </svg>
+        Decrypt
+      </button>
+    </nav>
+
+    <!-- ================= ENCRYPT ================= -->
+    <section class="panel active" id="panelEncrypt" role="tabpanel" aria-labelledby="tabEncrypt">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-left">
+            <label class="card-label" for="plainInput">Text</label>
+            <span class="mini-tag" id="detectedLang">Any Language</span>
+          </div>
+          <div class="head-actions">
+            <button class="pill-btn blue" id="btnPastePlain" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="11" height="11" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Paste</span>
+            </button>
+            <button class="icon-btn" id="btnClearPlain" type="button" aria-label="Clear">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="plainInput"
+          class="field field-plain"
+          dir="auto"
+          placeholder="Type or paste any language…"
+        ></textarea>
+
+        <div class="card-foot">
+          <div class="samples">
+            <button class="sample-chip" type="button" data-sample="hindi">हिन्दी</button>
+            <button class="sample-chip" type="button" data-sample="hinglish">Hinglish</button>
+            <button class="sample-chip" type="button" data-sample="english">EN</button>
+            <button class="sample-chip" type="button" data-sample="urdu">اردو</button>
+            <button class="sample-chip" type="button" data-sample="mixed">✨ Mix</button>
+          </div>
+          <span class="meta-count" id="plainCount">0 ch</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="btnEncrypt" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2.5" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+        <span>Encrypt</span>
+      </button>
+
+      <!-- Encrypted Output -->
+      <div class="result-sheet" id="encryptResult">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-left">
+              <span class="card-label">Encrypted</span>
+              <span class="mini-tag green" id="encBadge">Dual AEAD</span>
+            </div>
+            <div class="head-actions">
+              <button class="pill-btn blue" id="btnCopyCipher" type="button">
+                <svg class="ic-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="11" height="11" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+          <div class="output-box" id="cipherOutput" tabindex="0"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-left">
+              <span class="card-label">Key</span>
+              <span class="mini-tag teal">512-bit Auto</span>
+            </div>
+            <div class="head-actions">
+              <button class="icon-btn" id="btnToggleOutKey" type="button" aria-label="Show or hide key"></button>
+              <button class="icon-btn" id="btnRegenerateKey" type="button" aria-label="New key" title="New Key">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                  <path d="M16 16h5v5" />
+                </svg>
+              </button>
+              <button class="pill-btn teal" id="btnCopyKey" type="button">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+                </svg>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+          <div class="output-box key-box" id="keyOutput" tabindex="0"></div>
+        </div>
+
+        <div class="action-row">
+          <button class="sec-btn blue" id="btnCopyBoth" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="11" height="11" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span>Copy Both</span>
+          </button>
+          <button class="sec-btn" id="btnSendToDecrypt" type="button">
+            <span>Test Decrypt →</span>
+          </button>
+          <button class="sec-btn" id="btnDownloadTxt" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Save</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DECRYPT ================= -->
+    <section class="panel" id="panelDecrypt" role="tabpanel" aria-labelledby="tabDecrypt">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-left">
+            <label class="card-label" for="cipherInput">Encrypted</label>
+          </div>
+          <div class="head-actions">
+            <button class="pill-btn blue" id="btnPasteCipher" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="11" height="11" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Paste</span>
+            </button>
+            <button class="icon-btn" id="btnClearCipher" type="button" aria-label="Clear">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="cipherInput"
+          class="field field-mono field-cipher"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="Paste CV2.… or bundle"
+        ></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-left">
+            <label class="card-label" for="keyInput">Key</label>
+          </div>
+          <div class="head-actions">
+            <button class="pill-btn teal" id="btnPasteKey" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="11" height="11" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Paste</span>
+            </button>
+            <button class="icon-btn" id="btnClearKey" type="button" aria-label="Clear">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="key-input-wrap">
+          <input
+            id="keyInput"
+            type="text"
+            class="field field-mono field-key"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="Paste KEY2.…"
+          />
+          <button class="input-eye" id="btnToggleInKey" type="button" aria-label="Show or hide key"></button>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="btnDecrypt" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2.5" />
+          <path d="M8 11V7a4 4 0 0 1 7.4-2" />
+        </svg>
+        <span>Decrypt</span>
+      </button>
+
+      <div class="error-banner" id="decryptError" role="alert">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <span id="decryptErrorMsg">Invalid key or text</span>
+      </div>
+
+      <div class="result-sheet" id="decryptResult">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-left">
+              <span class="card-label">Decrypted</span>
+              <span class="mini-tag green" id="decryptedMeta">100% Match</span>
+            </div>
+            <div class="head-actions">
+              <button class="pill-btn blue" id="btnCopyDecrypted" type="button">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="11" height="11" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+          <div class="output-box decrypted-box" id="decryptedOutput" dir="auto" tabindex="0"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mini-footer">
+      <span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        PQ-512 Dual-Layer
+      </span>
+      <span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Zero-Loss UTF-8
+      </span>
+      <span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Offline
+      </span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * CIPHERVAULT PQ-512 DUAL-LAYER CRYPTO ENGINE (v2)
+       *
+       * Quantum-Resistant Architecture (256-bit Post-Grover Security):
+       *   - 512-bit (64-byte) CSPRNG Master Secret Key (KEY2.*)
+       *   - Per-message 256-bit Salt + 192-bit XChaCha20 Nonce + 96-bit GCM Nonce
+       *   - HKDF-SHA-512 derives 2 independent 256-bit keys (K1, K2)
+       *   - Layer 1 (Inner): XChaCha20-Poly1305 (RFC 8439 + HChaCha20, 128-bit MAC)
+       *   - Layer 2 (Outer): AES-256-GCM (NIST SP 800-38D, 128-bit GHASH MAC)
+       *   - 256 total bits of independent MAC authentication
+       *   - 100% Exact Lossless UTF-8 for all Unicode scripts & emojis
+       *   - 100% Offline with verified Pure-JS fallback for non-HTTPS/file://
+       * ===================================================================== */
+
+      const CIPHER_PREFIX = 'CV2.';
+      const KEY_PREFIX = 'KEY2.';
+      const VERSION_BYTE = 0x02;
+      const HKDF_INFO = new TextEncoder().encode('CipherVault-PQ512-v2');
+      const AAD1_PREFIX = new TextEncoder().encode('CV2-L1');
+      const AAD2_PREFIX = new TextEncoder().encode('CV2-L2');
+
+      const textEncoder = new TextEncoder();
+      const textDecoder = new TextDecoder('utf-8', { fatal: true });
+
+      function getRandomBytes(len) {
+        const out = new Uint8Array(len);
+        if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+          window.crypto.getRandomValues(out);
+          return out;
+        }
+        throw new Error('Secure CSPRNG unavailable.');
+      }
+
+      function concatBytes(...arrays) {
+        let total = 0;
+        for (const a of arrays) total += a.length;
+        const out = new Uint8Array(total);
+        let off = 0;
+        for (const a of arrays) { out.set(a, off); off += a.length; }
+        return out;
+      }
+
+      function constantTimeEqual(a, b) {
+        if (a.length !== b.length) return false;
+        let diff = 0;
+        for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+        return diff === 0;
+      }
+
+      function toBase64Url(bytes) {
+        let bin = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function fromBase64Url(str) {
+        const clean = str.replace(/\s+/g, '');
+        if (!/^[A-Za-z0-9\-_]+$/.test(clean)) throw new Error('Invalid encoding.');
+        let b64 = clean.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      /* ---------- SHA-512 & HKDF-SHA-512 (Pure-JS + WebCrypto) ---------- */
+      const MASK64 = 0xffffffffffffffffn;
+      const SHA512_K = [
+        0x428a2f98d728ae22n,0x7137449123ef65cdn,0xb5c0fbcfec4d3b2fn,0xe9b5dba58189dbbcn,
+        0x3956c25bf348b538n,0x59f111f1b605d019n,0x923f82a4af194f9bn,0xab1c5ed5da6d8118n,
+        0xd807aa98a3030242n,0x12835b0145706fben,0x243185be4ee4b28cn,0x550c7dc3d5ffb4e2n,
+        0x72be5d74f27b896fn,0x80deb1fe3b1696b1n,0x9bdc06a725c71235n,0xc19bf174cf692694n,
+        0xe49b69c19ef14ad2n,0xefbe4786384f25e3n,0x0fc19dc68b8cd5b5n,0x240ca1cc77ac9c65n,
+        0x2de92c6f592b0275n,0x4a7484aa6ea6e483n,0x5cb0a9dcbd41fbd4n,0x76f988da831153b5n,
+        0x983e5152ee66dfabn,0xa831c66d2db43210n,0xb00327c898fb213fn,0xbf597fc7beef0ee4n,
+        0xc6e00bf33da88fc2n,0xd5a79147930aa725n,0x06ca6351e003826fn,0x142929670a0e6e70n,
+        0x27b70a8546d22ffcn,0x2e1b21385c26c926n,0x4d2c6dfc5ac42aedn,0x53380d139d95b3dfn,
+        0x650a73548baf63den,0x766a0abb3c77b2a8n,0x81c2c92e47edaee6n,0x92722c851482353bn,
+        0xa2bfe8a14cf10364n,0xa81a664bbc423001n,0xc24b8b70d0f89791n,0xc76c51a30654be30n,
+        0xd192e819d6ef5218n,0xd69906245565a910n,0xf40e35855771202an,0x106aa07032bbd1b8n,
+        0x19a4c116b8d2d0c8n,0x1e376c085141ab53n,0x2748774cdf8eeb99n,0x34b0bcb5e19b48a8n,
+        0x391c0cb3c5c95a63n,0x4ed8aa4ae3418acbn,0x5b9cca4f7763e373n,0x682e6ff3d6b2b8a3n,
+        0x748f82ee5defb2fcn,0x78a5636f43172f60n,0x84c87814a1f0ab72n,0x8cc702081a6439ecn,
+        0x90befffa23631e28n,0xa4506cebde82bde9n,0xbef9a3f7b2c67915n,0xc67178f2e372532bn,
+        0xca273eceea26619cn,0xd186b8c721c0c207n,0xeada7dd6cde0eb1en,0xf57d4f7fee6ed178n,
+        0x06f067aa72176fban,0x0a637dc5a2c898a6n,0x113f9804bef90daen,0x1b710b35131c471bn,
+        0x28db77f523047d84n,0x32caab7b40c72493n,0x3c9ebe0a15c9bebcn,0x431d67c49c100d4cn,
+        0x4cc5d4becb3e42b6n,0x597f299cfc657e2an,0x5fcb6fab3ad6faecn,0x6c44198c4a475817n
+      ];
+
+      function rotr64(x, n) {
+        return ((x >> n) | (x << (64n - n))) & MASK64;
+      }
+
+      function sha512Pure(msg) {
+        const bitLen = BigInt(msg.length) * 8n;
+        const padLen = (112 - ((msg.length + 1) % 128) + 128) % 128;
+        const buf = new Uint8Array(msg.length + 1 + padLen + 16);
+        buf.set(msg, 0);
+        buf[msg.length] = 0x80;
+        const view = new DataView(buf.buffer);
+        view.setBigUint64(buf.length - 16, bitLen >> 64n, false);
+        view.setBigUint64(buf.length - 8, bitLen & MASK64, false);
+
+        let h0 = 0x6a09e667f3bcc908n, h1 = 0xbb67ae8584caa73bn;
+        let h2 = 0x3c6ef372fe94f82bn, h3 = 0xa54ff53a5f1d36f1n;
+        let h4 = 0x510e527fade682d1n, h5 = 0x9b05688c2b3e6c1fn;
+        let h6 = 0x1f83d9abfb41bd6bn, h7 = 0x5be0cd19137e2179n;
+
+        const W = new Array(80);
+        for (let off = 0; off < buf.length; off += 128) {
+          for (let i = 0; i < 16; i++) W[i] = view.getBigUint64(off + i * 8, false);
+          for (let i = 16; i < 80; i++) {
+            const s0 = rotr64(W[i - 15], 1n) ^ rotr64(W[i - 15], 8n) ^ (W[i - 15] >> 7n);
+            const s1 = rotr64(W[i - 2], 19n) ^ rotr64(W[i - 2], 61n) ^ (W[i - 2] >> 6n);
+            W[i] = (W[i - 16] + s0 + W[i - 7] + s1) & MASK64;
+          }
+          let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+          for (let i = 0; i < 80; i++) {
+            const S1 = rotr64(e, 14n) ^ rotr64(e, 18n) ^ rotr64(e, 41n);
+            const ch = (e & f) ^ ((~e & MASK64) & g);
+            const t1 = (h + S1 + ch + SHA512_K[i] + W[i]) & MASK64;
+            const S0 = rotr64(a, 28n) ^ rotr64(a, 34n) ^ rotr64(a, 39n);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) & MASK64;
+            h = g; g = f; f = e; e = (d + t1) & MASK64;
+            d = c; c = b; b = a; a = (t1 + t2) & MASK64;
+          }
+          h0 = (h0 + a) & MASK64; h1 = (h1 + b) & MASK64;
+          h2 = (h2 + c) & MASK64; h3 = (h3 + d) & MASK64;
+          h4 = (h4 + e) & MASK64; h5 = (h5 + f) & MASK64;
+          h6 = (h6 + g) & MASK64; h7 = (h7 + h) & MASK64;
+        }
+        const out = new Uint8Array(64);
+        const ov = new DataView(out.buffer);
+        [h0, h1, h2, h3, h4, h5, h6, h7].forEach((val, idx) => ov.setBigUint64(idx * 8, val, false));
+        return out;
+      }
+
+      function hmacSha512Pure(key, msg) {
+        const blockSize = 128;
+        let k = key.length > blockSize ? sha512Pure(key) : key;
+        const ipad = new Uint8Array(blockSize).fill(0x36);
+        const opad = new Uint8Array(blockSize).fill(0x5c);
+        for (let i = 0; i < k.length; i++) {
+          ipad[i] ^= k[i];
+          opad[i] ^= k[i];
+        }
+        return sha512Pure(concatBytes(opad, sha512Pure(concatBytes(ipad, msg))));
+      }
+
+      async function hkdfSha512Derive64(ikm, salt, info) {
+        if (window.crypto && window.crypto.subtle) {
+          const baseKey = await window.crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+          const bits = await window.crypto.subtle.deriveBits(
+            { name: 'HKDF', hash: 'SHA-512', salt, info },
+            baseKey,
+            512
+          );
+          return new Uint8Array(bits);
+        }
+        const prk = hmacSha512Pure(salt, ikm);
+        return hmacSha512Pure(prk, concatBytes(info, new Uint8Array([1])));
+      }
+
+      /* ---------- Layer 1: XChaCha20-Poly1305 (RFC 8439 + HChaCha20) ---------- */
+      function rotl32(v, n) {
+        return ((v << n) | (v >>> (32 - n))) >>> 0;
+      }
+
+      function quarterRound(s, a, b, c, d) {
+        s[a] = (s[a] + s[b]) >>> 0; s[d] = rotl32(s[d] ^ s[a], 16);
+        s[c] = (s[c] + s[d]) >>> 0; s[b] = rotl32(s[b] ^ s[c], 12);
+        s[a] = (s[a] + s[b]) >>> 0; s[d] = rotl32(s[d] ^ s[a], 8);
+        s[c] = (s[c] + s[d]) >>> 0; s[b] = rotl32(s[b] ^ s[c], 7);
+      }
+
+      function readU32LE(b, off) {
+        return (b[off] | (b[off + 1] << 8) | (b[off + 2] << 16) | (b[off + 3] << 24)) >>> 0;
+      }
+
+      function writeU32LE(b, off, v) {
+        b[off] = v & 0xff;
+        b[off + 1] = (v >>> 8) & 0xff;
+        b[off + 2] = (v >>> 16) & 0xff;
+        b[off + 3] = (v >>> 24) & 0xff;
+      }
+
+      function hchacha20(key32, nonce16) {
+        const s = new Uint32Array(16);
+        s[0] = 0x61707865; s[1] = 0x3320646e; s[2] = 0x79622d32; s[3] = 0x6b206574;
+        for (let i = 0; i < 8; i++) s[4 + i] = readU32LE(key32, i * 4);
+        for (let i = 0; i < 4; i++) s[12 + i] = readU32LE(nonce16, i * 4);
+        for (let i = 0; i < 10; i++) {
+          quarterRound(s, 0, 4, 8, 12); quarterRound(s, 1, 5, 9, 13);
+          quarterRound(s, 2, 6, 10, 14); quarterRound(s, 3, 7, 11, 15);
+          quarterRound(s, 0, 5, 10, 15); quarterRound(s, 1, 6, 11, 12);
+          quarterRound(s, 2, 7, 8, 13); quarterRound(s, 3, 4, 9, 14);
+        }
+        const out = new Uint8Array(32);
+        for (let i = 0; i < 4; i++) writeU32LE(out, i * 4, s[i]);
+        for (let i = 0; i < 4; i++) writeU32LE(out, 16 + i * 4, s[12 + i]);
+        return out;
+      }
+
+      function chacha20Block(key32, counter, nonce12) {
+        const init = new Uint32Array(16);
+        init[0] = 0x61707865; init[1] = 0x3320646e; init[2] = 0x79622d32; init[3] = 0x6b206574;
+        for (let i = 0; i < 8; i++) init[4 + i] = readU32LE(key32, i * 4);
+        init[12] = counter >>> 0;
+        init[13] = readU32LE(nonce12, 0);
+        init[14] = readU32LE(nonce12, 4);
+        init[15] = readU32LE(nonce12, 8);
+
+        const s = new Uint32Array(init);
+        for (let i = 0; i < 10; i++) {
+          quarterRound(s, 0, 4, 8, 12); quarterRound(s, 1, 5, 9, 13);
+          quarterRound(s, 2, 6, 10, 14); quarterRound(s, 3, 7, 11, 15);
+          quarterRound(s, 0, 5, 10, 15); quarterRound(s, 1, 6, 11, 12);
+          quarterRound(s, 2, 7, 8, 13); quarterRound(s, 3, 4, 9, 14);
+        }
+        const out = new Uint8Array(64);
+        for (let i = 0; i < 16; i++) writeU32LE(out, i * 4, (s[i] + init[i]) >>> 0);
+        return out;
+      }
+
+      function chacha20Xor(key32, counterStart, nonce12, data) {
+        const out = new Uint8Array(data.length);
+        let ctr = counterStart >>> 0;
+        for (let off = 0; off < data.length; off += 64) {
+          const ks = chacha20Block(key32, ctr, nonce12);
+          ctr = (ctr + 1) >>> 0;
+          const n = Math.min(64, data.length - off);
+          for (let i = 0; i < n; i++) out[off + i] = data[off + i] ^ ks[i];
+        }
+        return out;
+      }
+
+      const POLY_P = (1n << 130n) - 5n;
+      function bytesToBigIntLE(bytes) {
+        let v = 0n;
+        for (let i = bytes.length - 1; i >= 0; i--) v = (v << 8n) | BigInt(bytes[i]);
+        return v;
+      }
+
+      function poly1305Mac(otk32, msg) {
+        const rBytes = new Uint8Array(otk32.subarray(0, 16));
+        rBytes[3] &= 15; rBytes[7] &= 15; rBytes[11] &= 15; rBytes[15] &= 15;
+        rBytes[4] &= 252; rBytes[8] &= 252; rBytes[12] &= 252;
+        const r = bytesToBigIntLE(rBytes);
+        const s = bytesToBigIntLE(otk32.subarray(16, 32));
+        let acc = 0n;
+        for (let off = 0; off < msg.length; off += 16) {
+          const slice = msg.subarray(off, Math.min(off + 16, msg.length));
+          const n = bytesToBigIntLE(slice) | (1n << BigInt(slice.length * 8));
+          acc = ((acc + n) * r) % POLY_P;
+        }
+        acc = (acc + s) & ((1n << 128n) - 1n);
+        const tag = new Uint8Array(16);
+        for (let i = 0; i < 16; i++) {
+          tag[i] = Number((acc >> BigInt(i * 8)) & 0xffn);
+        }
+        return tag;
+      }
+
+      function poly1305AeadInput(aad, ct) {
+        const aadPad = (16 - (aad.length % 16)) % 16;
+        const ctPad = (16 - (ct.length % 16)) % 16;
+        const lens = new Uint8Array(16);
+        const lv = new DataView(lens.buffer);
+        lv.setBigUint64(0, BigInt(aad.length), true);
+        lv.setBigUint64(8, BigInt(ct.length), true);
+        return concatBytes(aad, new Uint8Array(aadPad), ct, new Uint8Array(ctPad), lens);
+      }
+
+      function xchacha20Poly1305Encrypt(key32, nonce24, plaintext, aad) {
+        const subkey = hchacha20(key32, nonce24.subarray(0, 16));
+        const nonce12 = new Uint8Array(12);
+        nonce12.set(nonce24.subarray(16, 24), 4);
+        const otk = chacha20Block(subkey, 0, nonce12).subarray(0, 32);
+        const ct = chacha20Xor(subkey, 1, nonce12, plaintext);
+        const tag = poly1305Mac(otk, poly1305AeadInput(aad, ct));
+        return concatBytes(ct, tag);
+      }
+
+      function xchacha20Poly1305Decrypt(key32, nonce24, ctAndTag, aad) {
+        if (ctAndTag.length < 16) throw new Error('Inner payload too short.');
+        const ct = ctAndTag.subarray(0, ctAndTag.length - 16);
+        const tag = ctAndTag.subarray(ctAndTag.length - 16);
+        const subkey = hchacha20(key32, nonce24.subarray(0, 16));
+        const nonce12 = new Uint8Array(12);
+        nonce12.set(nonce24.subarray(16, 24), 4);
+        const otk = chacha20Block(subkey, 0, nonce12).subarray(0, 32);
+        const expectedTag = poly1305Mac(otk, poly1305AeadInput(aad, ct));
+        if (!constantTimeEqual(expectedTag, tag)) throw new Error('Layer 1 Poly1305 verification failed.');
+        return chacha20Xor(subkey, 1, nonce12, ct);
+      }
+
+      /* ---------- Layer 2: AES-256-GCM (WebCrypto + Pure-JS Fallback) ---------- */
+      const SBOX = new Uint8Array([
+        0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
+        0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,
+        0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,
+        0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,
+        0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,
+        0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,
+        0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,
+        0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,
+        0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,
+        0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,
+        0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,
+        0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,
+        0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,
+        0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,
+        0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,
+        0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16
+      ]);
+      const RCON = [0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1b, 0x36];
+
+      function xtime(a) { return ((a << 1) ^ (a & 0x80 ? 0x1b : 0)) & 0xff; }
+
+      function expandKey256(key) {
+        const rk = new Uint8Array(240);
+        rk.set(key);
+        let gen = 32, rcon = 1;
+        const t = new Uint8Array(4);
+        while (gen < 240) {
+          t[0] = rk[gen - 4]; t[1] = rk[gen - 3]; t[2] = rk[gen - 2]; t[3] = rk[gen - 1];
+          if (gen % 32 === 0) {
+            const tmp = t[0];
+            t[0] = SBOX[t[1]] ^ RCON[rcon++];
+            t[1] = SBOX[t[2]]; t[2] = SBOX[t[3]]; t[3] = SBOX[tmp];
+          } else if (gen % 32 === 16) {
+            t[0] = SBOX[t[0]]; t[1] = SBOX[t[1]]; t[2] = SBOX[t[2]]; t[3] = SBOX[t[3]];
+          }
+          for (let i = 0; i < 4; i++) { rk[gen] = rk[gen - 32] ^ t[i]; gen++; }
+        }
+        return rk;
+      }
+
+      function aes256EncBlock(input, rk) {
+        const s = new Uint8Array(input);
+        for (let i = 0; i < 16; i++) s[i] ^= rk[i];
+        for (let r = 1; r <= 14; r++) {
+          for (let i = 0; i < 16; i++) s[i] = SBOX[s[i]];
+          let tmp = s[1]; s[1] = s[5]; s[5] = s[9]; s[9] = s[13]; s[13] = tmp;
+          tmp = s[2]; s[2] = s[10]; s[10] = tmp;
+          tmp = s[6]; s[6] = s[14]; s[14] = tmp;
+          tmp = s[15]; s[15] = s[11]; s[11] = s[7]; s[7] = s[3]; s[3] = tmp;
+          if (r < 14) {
+            for (let c = 0; c < 16; c += 4) {
+              const a0 = s[c], a1 = s[c + 1], a2 = s[c + 2], a3 = s[c + 3];
+              const u = a0 ^ a1 ^ a2 ^ a3;
+              s[c] ^= u ^ xtime(a0 ^ a1);
+              s[c + 1] ^= u ^ xtime(a1 ^ a2);
+              s[c + 2] ^= u ^ xtime(a2 ^ a3);
+              s[c + 3] ^= u ^ xtime(a3 ^ a0);
+            }
+          }
+          const off = r * 16;
+          for (let i = 0; i < 16; i++) s[i] ^= rk[off + i];
+        }
+        return s;
+      }
+
+      function mulGF128(X, Y) {
+        const Z = new Uint8Array(16), V = new Uint8Array(Y);
+        for (let i = 0; i < 16; i++) {
+          const byte = X[i];
+          for (let bit = 7; bit >= 0; bit--) {
+            if ((byte >>> bit) & 1) for (let k = 0; k < 16; k++) Z[k] ^= V[k];
+            const lsb = V[15] & 1;
+            for (let k = 15; k > 0; k--) V[k] = (V[k] >>> 1) | ((V[k - 1] & 1) << 7);
+            V[0] >>>= 1;
+            if (lsb) V[0] ^= 0xe1;
+          }
+        }
+        return Z;
+      }
+
+      function ghash(H, aad, ct) {
+        let Y = new Uint8Array(16);
+        const block = new Uint8Array(16);
+        const feed = (d) => {
+          for (let o = 0; o < d.length; o += 16) {
+            block.fill(0);
+            block.set(d.subarray(o, Math.min(o + 16, d.length)));
+            for (let i = 0; i < 16; i++) Y[i] ^= block[i];
+            Y = mulGF128(Y, H);
+          }
+        };
+        feed(aad); feed(ct);
+        block.fill(0);
+        const v = new DataView(block.buffer);
+        const ab = aad.length * 8, cb = ct.length * 8;
+        v.setUint32(0, Math.floor(ab / 0x100000000), false); v.setUint32(4, ab >>> 0, false);
+        v.setUint32(8, Math.floor(cb / 0x100000000), false); v.setUint32(12, cb >>> 0, false);
+        for (let i = 0; i < 16; i++) Y[i] ^= block[i];
+        return mulGF128(Y, H);
+      }
+
+      function inc32(c) {
+        const n = new Uint8Array(c);
+        const v = new DataView(n.buffer);
+        v.setUint32(12, (v.getUint32(12, false) + 1) >>> 0, false);
+        return n;
+      }
+
+      function gctr(rk, icb, input) {
+        const out = new Uint8Array(input.length);
+        let cb = new Uint8Array(icb);
+        for (let o = 0; o < input.length; o += 16) {
+          const ks = aes256EncBlock(cb, rk);
+          const l = Math.min(16, input.length - o);
+          for (let i = 0; i < l; i++) out[o + i] = input[o + i] ^ ks[i];
+          cb = inc32(cb);
+        }
+        return out;
+      }
+
+      async function aes256GcmEncrypt(key32, iv12, plain, aad) {
+        if (window.crypto && window.crypto.subtle) {
+          const ck = await window.crypto.subtle.importKey('raw', key32, { name: 'AES-GCM' }, false, ['encrypt']);
+          const buf = await window.crypto.subtle.encrypt(
+            { name: 'AES-GCM', iv: iv12, additionalData: aad, tagLength: 128 },
+            ck,
+            plain
+          );
+          return new Uint8Array(buf);
+        }
+        const rk = expandKey256(key32);
+        const H = aes256EncBlock(new Uint8Array(16), rk);
+        const j0 = new Uint8Array(16); j0.set(iv12, 0); j0[15] = 1;
+        const ct = gctr(rk, inc32(j0), plain);
+        const S = ghash(H, aad, ct);
+        const e0 = aes256EncBlock(j0, rk);
+        const tag = new Uint8Array(16);
+        for (let i = 0; i < 16; i++) tag[i] = S[i] ^ e0[i];
+        return concatBytes(ct, tag);
+      }
+
+      async function aes256GcmDecrypt(key32, iv12, ctAndTag, aad) {
+        if (ctAndTag.length < 16) throw new Error('Outer payload too short.');
+        if (window.crypto && window.crypto.subtle) {
+          const ck = await window.crypto.subtle.importKey('raw', key32, { name: 'AES-GCM' }, false, ['decrypt']);
+          const buf = await window.crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: iv12, additionalData: aad, tagLength: 128 },
+            ck,
+            ctAndTag
+          );
+          return new Uint8Array(buf);
+        }
+        const ct = ctAndTag.subarray(0, ctAndTag.length - 16);
+        const tag = ctAndTag.subarray(ctAndTag.length - 16);
+        const rk = expandKey256(key32);
+        const H = aes256EncBlock(new Uint8Array(16), rk);
+        const j0 = new Uint8Array(16); j0.set(iv12, 0); j0[15] = 1;
+        const S = ghash(H, aad, ct);
+        const e0 = aes256EncBlock(j0, rk);
+        const expected = new Uint8Array(16);
+        for (let i = 0; i < 16; i++) expected[i] = S[i] ^ e0[i];
+        if (!constantTimeEqual(expected, tag)) throw new Error('Layer 2 AES-GCM verification failed.');
+        return gctr(rk, inc32(j0), ct);
+      }
+
+      /* ---------- Public PQ-512 Dual-Layer API ---------- */
+      async function encryptMessage(plainText) {
+        const masterKey = getRandomBytes(64); // 512-bit master key
+        const salt = getRandomBytes(32);      // 256-bit HKDF salt
+        const nonce1 = getRandomBytes(24);    // 192-bit XChaCha20 nonce
+        const nonce2 = getRandomBytes(12);    // 96-bit AES-GCM nonce
+        const plainBytes = textEncoder.encode(plainText);
+
+        const derived = await hkdfSha512Derive64(masterKey, salt, HKDF_INFO);
+        const k1 = derived.subarray(0, 32);
+        const k2 = derived.subarray(32, 64);
+
+        const aad1 = concatBytes(AAD1_PREFIX, salt, nonce1);
+        const layer1 = xchacha20Poly1305Encrypt(k1, nonce1, plainBytes, aad1);
+
+        const aad2 = concatBytes(AAD2_PREFIX, salt, nonce1, nonce2);
+        const layer2 = await aes256GcmEncrypt(k2, nonce2, layer1, aad2);
+
+        const payload = concatBytes(new Uint8Array([VERSION_BYTE]), salt, nonce1, nonce2, layer2);
+
+        return {
+          cipherText: CIPHER_PREFIX + toBase64Url(payload),
+          keyText: KEY_PREFIX + toBase64Url(masterKey),
+          byteLength: plainBytes.length,
+          charLength: Array.from(plainText).length
+        };
+      }
+
+      async function decryptMessage(rawCipher, rawKey) {
+        const cleanCipher = rawCipher.replace(/\s+/g, '');
+        const cleanKey = rawKey.replace(/\s+/g, '');
+
+        if (!cleanCipher) throw new Error('Paste encrypted text');
+        if (!cleanKey) throw new Error('Paste secret key');
+        if (!cleanCipher.startsWith(CIPHER_PREFIX)) throw new Error('Encrypted text must start with CV2.');
+        if (!cleanKey.startsWith(KEY_PREFIX)) throw new Error('Key must start with KEY2.');
+
+        let payload, masterKey;
+        try { payload = fromBase64Url(cleanCipher.slice(CIPHER_PREFIX.length)); }
+        catch { throw new Error('Corrupted encrypted text'); }
+        try { masterKey = fromBase64Url(cleanKey.slice(KEY_PREFIX.length)); }
+        catch { throw new Error('Invalid key format'); }
+
+        if (masterKey.length !== 64) throw new Error('Invalid 512-bit key length');
+        // Header: 1(ver) + 32(salt) + 24(nonce1) + 12(nonce2) = 69; min tags: 16+16 = 32 -> 101 bytes
+        if (payload.length < 101 || payload[0] !== VERSION_BYTE) {
+          throw new Error('Corrupted or truncated ciphertext');
+        }
+
+        const salt = payload.subarray(1, 33);
+        const nonce1 = payload.subarray(33, 57);
+        const nonce2 = payload.subarray(57, 69);
+        const layer2 = payload.subarray(69);
+
+        const derived = await hkdfSha512Derive64(masterKey, salt, HKDF_INFO);
+        const k1 = derived.subarray(0, 32);
+        const k2 = derived.subarray(32, 64);
+
+        let plainBytes;
+        try {
+          const aad2 = concatBytes(AAD2_PREFIX, salt, nonce1, nonce2);
+          const layer1 = await aes256GcmDecrypt(k2, nonce2, layer2, aad2);
+          const aad1 = concatBytes(AAD1_PREFIX, salt, nonce1);
+          plainBytes = xchacha20Poly1305Decrypt(k1, nonce1, layer1, aad1);
+        } catch {
+          throw new Error('Wrong key or tampered text');
+        }
+
+        const plainText = textDecoder.decode(plainBytes);
+        return {
+          plainText,
+          byteLength: plainBytes.length,
+          charLength: Array.from(plainText).length
+        };
+      }
+
+      /* =====================================================================
+       * COMPACT SCRIPT DETECTOR
+       * ===================================================================== */
+      function detectScripts(text) {
+        if (!text.trim()) return 'Any Language';
+        const s = [];
+        if (/[\u0900-\u097F]/.test(text)) s.push('हिन्दी');
+        if (/[\u0980-\u09FF]/.test(text)) s.push('বাংলা');
+        if (/[\u0A00-\u0A7F]/.test(text)) s.push('ਪੰਜਾਬੀ');
+        if (/[\u0A80-\u0AFF]/.test(text)) s.push('ગુજરાતી');
+        if (/[\u0B80-\u0BFF]/.test(text)) s.push('தமிழ்');
+        if (/[\u0C00-\u0C7F]/.test(text)) s.push('తెలుగు');
+        if (/[\u0C80-\u0CFF]/.test(text)) s.push('ಕನ್ನಡ');
+        if (/[\u0D00-\u0D7F]/.test(text)) s.push('മലയാളം');
+        if (/[\u0600-\u06FF]/.test(text)) s.push('العربية / اردو');
+        if (/[\u3040-\u30FF]/.test(text)) s.push('日本語');
+        if (/[\uAC00-\uD7AF]/.test(text)) s.push('한국어');
+        if (/[\u4E00-\u9FFF]/.test(text)) s.push('中文');
+        if (/[\u0400-\u04FF]/.test(text)) s.push('Кириллица');
+        if (/[A-Za-z]/.test(text)) s.push('Latin');
+        const emoji = /\p{Extended_Pictographic}/u.test(text);
+        if (!s.length) return emoji ? 'Emoji' : 'Unicode';
+        if (s.length === 1) return emoji ? `${s[0]} + ✨` : s[0];
+        if (s.length === 2) return `${s[0]} · ${s[1]}`;
+        return `${s.length} Scripts`;
+      }
+
+      /* =====================================================================
+       * UI CONTROLLER
+       * ===================================================================== */
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        html: document.documentElement,
+        metaTheme: $('metaThemeColor'),
+        themeToggle: $('themeToggle'),
+        iconSun: $('iconSun'),
+        iconMoon: $('iconMoon'),
+
+        modeSegmented: $('modeSegmented'),
+        tabEncrypt: $('tabEncrypt'),
+        tabDecrypt: $('tabDecrypt'),
+        panelEncrypt: $('panelEncrypt'),
+        panelDecrypt: $('panelDecrypt'),
+
+        plainInput: $('plainInput'),
+        detectedLang: $('detectedLang'),
+        plainCount: $('plainCount'),
+        btnPastePlain: $('btnPastePlain'),
+        btnClearPlain: $('btnClearPlain'),
+        btnEncrypt: $('btnEncrypt'),
+
+        encryptResult: $('encryptResult'),
+        encBadge: $('encBadge'),
+        cipherOutput: $('cipherOutput'),
+        keyOutput: $('keyOutput'),
+        btnCopyCipher: $('btnCopyCipher'),
+        btnCopyKey: $('btnCopyKey'),
+        btnToggleOutKey: $('btnToggleOutKey'),
+        btnRegenerateKey: $('btnRegenerateKey'),
+        btnCopyBoth: $('btnCopyBoth'),
+        btnSendToDecrypt: $('btnSendToDecrypt'),
+        btnDownloadTxt: $('btnDownloadTxt'),
+
+        cipherInput: $('cipherInput'),
+        keyInput: $('keyInput'),
+        btnPasteCipher: $('btnPasteCipher'),
+        btnClearCipher: $('btnClearCipher'),
+        btnPasteKey: $('btnPasteKey'),
+        btnClearKey: $('btnClearKey'),
+        btnToggleInKey: $('btnToggleInKey'),
+        btnDecrypt: $('btnDecrypt'),
+
+        decryptError: $('decryptError'),
+        decryptErrorMsg: $('decryptErrorMsg'),
+        decryptResult: $('decryptResult'),
+        decryptedOutput: $('decryptedOutput'),
+        decryptedMeta: $('decryptedMeta'),
+        btnCopyDecrypted: $('btnCopyDecrypted'),
+
+        toast: $('toast'),
+        toastDot: $('toastDot'),
+        toastMsg: $('toastMsg')
+      };
+
+      const ICON_EYE_OPEN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+      const ICON_EYE_OFF = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+      const ICON_CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      const ICON_INFO = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+      const ICON_ERR = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+      const SAMPLES = {
+        hindi: 'नमस्ते! यह संदेश 512-बिट क्वांटम-सुरक्षित एन्क्रिप्शन से लॉक है। 🙏🇮🇳',
+        hinglish: 'Bhai shaam 7:30 baje milte hain — 100% safe & zero loss! 🔐✨',
+        english: 'Confidential: Meet at Gate B at 18:00. Zero-loss PQ-512 encrypted.',
+        urdu: 'السلام علیکم! یہ خفیہ پیغام مکمل طور پر محفوظ ہے۔',
+        mixed: 'Hello 👋 | नमस्ते 🇮🇳 | Bhai safe hai! | مرحبا | こんにちは | 👨‍👩‍👧‍👦'
+      };
+
+      let lastCipherText = '';
+      let lastKeyText = '';
+      let lastEncryptedSource = '';
+      let lastDecryptedText = '';
+      let outKeyMasked = false;
+      let inKeyMasked = false;
+      let toastTimer = null;
+
+      els.btnToggleOutKey.innerHTML = ICON_EYE_OPEN;
+      els.btnToggleInKey.innerHTML = ICON_EYE_OPEN;
+
+      /* ---------- Theme ---------- */
+      function applyTheme(theme) {
+        els.html.setAttribute('data-theme', theme);
+        els.metaTheme.setAttribute('content', theme === 'dark' ? '#000000' : '#F2F2F7');
+        els.iconSun.style.display = theme === 'dark' ? 'block' : 'none';
+        els.iconMoon.style.display = theme === 'dark' ? 'none' : 'block';
+        try { localStorage.setItem('ciphervault-theme', theme); } catch {}
+      }
+
+      (function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem('ciphervault-theme'); } catch {}
+        if (saved === 'dark' || saved === 'light') applyTheme(saved);
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) applyTheme('dark');
+        else applyTheme('light');
+      })();
+
+      els.themeToggle.addEventListener('click', () => {
+        applyTheme(els.html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+
+      /* ---------- Toast ---------- */
+      function showToast(msg, type = 'success') {
+        clearTimeout(toastTimer);
+        els.toastMsg.textContent = msg;
+        els.toastDot.className = 'toast-dot ' + type;
+        els.toastDot.innerHTML = type === 'error' ? ICON_ERR : type === 'info' ? ICON_INFO : ICON_CHECK;
+        els.toast.classList.add('show');
+        toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2100);
+      }
+
+      /* ---------- Auto-Grow Textareas ---------- */
+      function autoGrow(el, minH, maxH) {
+        el.style.height = 'auto';
+        const next = Math.max(minH, Math.min(el.scrollHeight, maxH));
+        el.style.height = next + 'px';
+      }
+
+      /* ---------- Copy & Paste ---------- */
+      async function copyText(text, btn, toastLabel) {
+        if (!text) return;
+        let ok = false;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try { await navigator.clipboard.writeText(text); ok = true; } catch {}
+        }
+        if (!ok) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;opacity:0;left:-9999px;';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          try { ok = document.execCommand('copy'); } catch {}
+          document.body.removeChild(ta);
+        }
+        if (ok) {
+          showToast(toastLabel, 'success');
+          if (btn) {
+            const span = btn.querySelector('span');
+            const orig = span ? span.textContent : '';
+            btn.classList.add('copied');
+            if (span) span.textContent = 'Copied';
+            setTimeout(() => {
+              btn.classList.remove('copied');
+              if (span) span.textContent = orig;
+            }, 1300);
+          }
+        } else {
+          showToast('Select & press Copy', 'info');
+        }
+      }
+
+      async function pasteInto(targetEl, handler) {
+        if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+          try {
+            const clip = await navigator.clipboard.readText();
+            if (!clip) { showToast('Clipboard empty', 'info'); return; }
+            if (handler) handler(clip);
+            else {
+              targetEl.value = clip;
+              targetEl.dispatchEvent(new Event('input'));
+              showToast('Pasted', 'success');
+            }
+            return;
+          } catch {}
+        }
+        targetEl.focus();
+        showToast('Press Ctrl+V / ⌘V to paste', 'info');
+      }
+
+      function tryParseBundle(text) {
+        const c = text.match(/CV2\.[A-Za-z0-9\-_]+/);
+        const k = text.match(/KEY2\.[A-Za-z0-9\-_]+/);
+        return (c && k) ? { cipher: c[0], key: k[0] } : null;
+      }
+
+      function applySmartPaste(clip, fallbackTarget) {
+        const bundle = tryParseBundle(clip);
+        if (bundle) {
+          els.cipherInput.value = bundle.cipher;
+          els.keyInput.value = bundle.key;
+          autoGrow(els.cipherInput, 92, 210);
+          showToast('Filled text & key', 'success');
+          return true;
+        }
+        if (fallbackTarget === 'cipher') {
+          els.cipherInput.value = clip.trim();
+          autoGrow(els.cipherInput, 92, 210);
+          showToast('Pasted', 'success');
+        } else if (fallbackTarget === 'key') {
+          const km = clip.match(/KEY2\.[A-Za-z0-9\-_]+/);
+          els.keyInput.value = km ? km[0] : clip.trim();
+          showToast('Key pasted', 'success');
+        }
+        return false;
+      }
+
+      /* ---------- Mode Switch ---------- */
+      function switchMode(mode) {
+        const isEnc = mode === 'encrypt';
+        els.modeSegmented.setAttribute('data-active', mode);
+        els.tabEncrypt.setAttribute('aria-selected', String(isEnc));
+        els.tabDecrypt.setAttribute('aria-selected', String(!isEnc));
+        els.panelEncrypt.classList.toggle('active', isEnc);
+        els.panelDecrypt.classList.toggle('active', !isEnc);
+      }
+
+      els.tabEncrypt.addEventListener('click', () => switchMode('encrypt'));
+      els.tabDecrypt.addEventListener('click', () => switchMode('decrypt'));
+
+      /* ---------- Plain Input ---------- */
+      function updatePlainStats() {
+        const val = els.plainInput.value;
+        const chars = Array.from(val).length;
+        els.plainCount.textContent = `${chars.toLocaleString()} ch`;
+        els.detectedLang.textContent = detectScripts(val);
+        autoGrow(els.plainInput, 124, 280);
+
+        if (lastCipherText && val !== lastEncryptedSource) {
+          els.encryptResult.classList.add('stale');
+        } else {
+          els.encryptResult.classList.remove('stale');
+        }
+      }
+
+      els.plainInput.addEventListener('input', updatePlainStats);
+
+      document.querySelectorAll('.sample-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const sample = SAMPLES[chip.getAttribute('data-sample')];
+          if (sample) {
+            els.plainInput.value = sample;
+            updatePlainStats();
+            els.plainInput.focus();
+          }
+        });
+      });
+
+      els.btnPastePlain.addEventListener('click', () => pasteInto(els.plainInput));
+
+      els.btnClearPlain.addEventListener('click', () => {
+        els.plainInput.value = '';
+        lastCipherText = '';
+        lastKeyText = '';
+        lastEncryptedSource = '';
+        els.encryptResult.classList.remove('visible', 'stale');
+        updatePlainStats();
+        els.plainInput.focus();
+      });
+
+      /* ---------- Encrypt ---------- */
+      async function runEncrypt(isRegen = false) {
+        const text = els.plainInput.value;
+        if (!text.length) {
+          showToast('Enter text first', 'error');
+          els.plainInput.focus();
+          return;
+        }
+        els.btnEncrypt.disabled = true;
+        els.btnEncrypt.classList.remove('pulse');
+        void els.btnEncrypt.offsetWidth;
+        els.btnEncrypt.classList.add('pulse');
+
+        try {
+          const res = await encryptMessage(text);
+          lastCipherText = res.cipherText;
+          lastKeyText = res.keyText;
+          lastEncryptedSource = text;
+
+          els.cipherOutput.textContent = res.cipherText;
+          els.keyOutput.textContent = res.keyText;
+          els.encBadge.textContent = `PQ-512 · ${res.byteLength.toLocaleString()} B`;
+
+          els.encryptResult.classList.remove('visible', 'stale');
+          void els.encryptResult.offsetWidth;
+          els.encryptResult.classList.add('visible');
+
+          showToast(isRegen ? 'New 512-bit key generated' : 'Encrypted (PQ-512)', 'success');
+        } catch (err) {
+          showToast(err.message || 'Encryption error', 'error');
+        } finally {
+          els.btnEncrypt.disabled = false;
+        }
+      }
+
+      els.btnEncrypt.addEventListener('click', () => runEncrypt(false));
+      els.btnRegenerateKey.addEventListener('click', () => runEncrypt(true));
+
+      els.btnCopyCipher.addEventListener('click', () => copyText(lastCipherText, els.btnCopyCipher, 'Encrypted text copied'));
+      els.btnCopyKey.addEventListener('click', () => copyText(lastKeyText, els.btnCopyKey, 'Key copied'));
+      els.btnCopyBoth.addEventListener('click', () => {
+        copyText(`Encrypted:\n${lastCipherText}\n\nKey:\n${lastKeyText}`, els.btnCopyBoth, 'Text & key copied');
+      });
+
+      els.btnToggleOutKey.addEventListener('click', () => {
+        outKeyMasked = !outKeyMasked;
+        els.keyOutput.classList.toggle('masked', outKeyMasked);
+        els.btnToggleOutKey.innerHTML = outKeyMasked ? ICON_EYE_OFF : ICON_EYE_OPEN;
+      });
+
+      els.btnDownloadTxt.addEventListener('click', () => {
+        if (!lastCipherText || !lastKeyText) return;
+        const blob = new Blob([`Encrypted:\n${lastCipherText}\n\nKey:\n${lastKeyText}\n`], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ciphervault-${Date.now()}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Saved .txt', 'success');
+      });
+
+      els.btnSendToDecrypt.addEventListener('click', () => {
+        if (!lastCipherText || !lastKeyText) return;
+        els.cipherInput.value = lastCipherText;
+        els.keyInput.value = lastKeyText;
+        autoGrow(els.cipherInput, 92, 210);
+        els.decryptError.classList.remove('visible');
+        els.decryptResult.classList.remove('visible');
+        switchMode('decrypt');
+        runDecrypt();
+      });
+
+      /* ---------- Decrypt ---------- */
+      els.cipherInput.addEventListener('input', () => autoGrow(els.cipherInput, 92, 210));
+
+      els.btnPasteCipher.addEventListener('click', () => {
+        pasteInto(els.cipherInput, (clip) => applySmartPaste(clip, 'cipher'));
+      });
+
+      els.btnPasteKey.addEventListener('click', () => {
+        pasteInto(els.keyInput, (clip) => applySmartPaste(clip, 'key'));
+      });
+
+      els.cipherInput.addEventListener('paste', (e) => {
+        const clip = (e.clipboardData || window.clipboardData)?.getData('text');
+        if (clip && tryParseBundle(clip)) {
+          e.preventDefault();
+          applySmartPaste(clip, 'cipher');
+        }
+      });
+
+      els.keyInput.addEventListener('paste', (e) => {
+        const clip = (e.clipboardData || window.clipboardData)?.getData('text');
+        if (clip && tryParseBundle(clip)) {
+          e.preventDefault();
+          applySmartPaste(clip, 'key');
+        }
+      });
+
+      els.btnClearCipher.addEventListener('click', () => {
+        els.cipherInput.value = '';
+        autoGrow(els.cipherInput, 92, 210);
+        els.decryptError.classList.remove('visible');
+        els.decryptResult.classList.remove('visible');
+        els.cipherInput.focus();
+      });
+
+      els.btnClearKey.addEventListener('click', () => {
+        els.keyInput.value = '';
+        els.decryptError.classList.remove('visible');
+        els.decryptResult.classList.remove('visible');
+        els.keyInput.focus();
+      });
+
+      els.btnToggleInKey.addEventListener('click', () => {
+        inKeyMasked = !inKeyMasked;
+        els.keyInput.type = inKeyMasked ? 'password' : 'text';
+        els.btnToggleInKey.innerHTML = inKeyMasked ? ICON_EYE_OFF : ICON_EYE_OPEN;
+      });
+
+      async function runDecrypt() {
+        els.decryptError.classList.remove('visible');
+        els.btnDecrypt.disabled = true;
+        els.btnDecrypt.classList.remove('pulse');
+        void els.btnDecrypt.offsetWidth;
+        els.btnDecrypt.classList.add('pulse');
+
+        try {
+          const res = await decryptMessage(els.cipherInput.value, els.keyInput.value);
+          lastDecryptedText = res.plainText;
+
+          els.decryptedOutput.textContent = res.plainText;
+          els.decryptedMeta.textContent = `100% Match · ${res.charLength.toLocaleString()} ch`;
+
+          els.decryptResult.classList.remove('visible');
+          void els.decryptResult.offsetWidth;
+          els.decryptResult.classList.add('visible');
+
+          showToast('Decrypted · 100% Lossless', 'success');
+        } catch (err) {
+          els.decryptResult.classList.remove('visible');
+          els.decryptErrorMsg.textContent = err.message || 'Decryption failed';
+          els.decryptError.classList.remove('visible');
+          void els.decryptError.offsetWidth;
+          els.decryptError.classList.add('visible');
+          showToast(err.message || 'Decryption failed', 'error');
+        } finally {
+          els.btnDecrypt.disabled = false;
+        }
+      }
+
+      els.btnDecrypt.addEventListener('click', runDecrypt);
+      els.btnCopyDecrypted.addEventListener('click', () => copyText(lastDecryptedText, els.btnCopyDecrypted, 'Decrypted text copied'));
+
+      /* ---------- Shortcut: Cmd/Ctrl + Enter ---------- */
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+          e.preventDefault();
+          if (els.panelEncrypt.classList.contains('active')) runEncrypt(false);
+          else runDecrypt();
+        }
+      });
+
+      updatePlainStats();
+    })();
+  </script>
+</body>
+</html>
